@@ -6,10 +6,16 @@ from config import config
 
 
 # Mastodon APIへ接続するクライアントを作成
-mastodon = Mastodon(
-    access_token=config["mastodon"]["access_token"],
-    api_base_url=config["mastodon"]["base_url"],
-)
+def new_client():
+    return Mastodon(
+        access_token=config["mastodon"]["access_token"],
+        api_base_url=config["mastodon"]["base_url"],
+        request_timeout=20,
+        ratelimit_method="throw",
+    )
+
+
+mastodon = new_client()
 
 
 def verify_connection():
@@ -48,6 +54,7 @@ def reply_to_status(status, text: str):
         status=text,
         in_reply_to_id=status.id,
         visibility=status.visibility,
+        idempotency_key=f"quipu-{status.id}",
     )
 
 

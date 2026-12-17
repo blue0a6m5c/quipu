@@ -5,12 +5,13 @@ Quipu用のロガー設定
 """
 
 import logging
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 
 # ログ保存ディレクトリ
 LOG_DIR = Path("logs")
-LOG_DIR.mkdir(exist_ok=True)
+LOG_DIR.mkdir(mode=0o700, exist_ok=True)
 
 # ログファイル
 LOG_FILE = LOG_DIR / "quipu.log"
@@ -27,8 +28,8 @@ if not logger.handlers:
     )
 
     # ファイル出力
-    file_handler = logging.FileHandler(
-        LOG_FILE,
+    file_handler = RotatingFileHandler(
+        LOG_FILE, maxBytes=2_000_000, backupCount=3,
         encoding="utf-8",
     )
     file_handler.setFormatter(formatter)

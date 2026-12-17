@@ -21,6 +21,7 @@ def ask(prompt: str) -> str:
                 "content": prompt
             }
         ],
+        "think": config["ollama"].get("think", False),
         "stream": False
     }
 
@@ -33,7 +34,10 @@ def ask(prompt: str) -> str:
     response.raise_for_status()
 
     data = response.json()
-    return data["message"]["content"]
+    text = data["message"]["content"].strip()
+    if not text:
+        raise ValueError("Empty Ollama response")
+    return text
 
 
 if __name__ == "__main__":
